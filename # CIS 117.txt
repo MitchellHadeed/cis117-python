@@ -1,0 +1,3 @@
+# CIS 117
+My name is Mitchell Hadeed.
+I am learning programming and GitHub.
