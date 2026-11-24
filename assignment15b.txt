@@ -1,0 +1,88 @@
+
+# CIS-117 Homework 15B
+# Name: Mitchell Hadeed
+# Description: Create an SQLite database, insert three games,
+# and display games with more than 100 hours played.
+
+import sqlite3
+from pathlib import Path
+
+
+def show_games(rows):
+    print(f"{'ID':<5} {'Game Name':<15} {'Genre':<15} {'Hours Played':>12}")
+    print("-" * 51)
+    for game_id, game_name, genre, hours_played in rows:
+        print(f"{game_id:<5} {game_name:<15} {genre:<15} {hours_played:>12}")
+
+
+def main():
+    database_file = Path(__file__).with_name("games.db")
+    connection = None
+
+    try:
+        # Connect to the SQLite database
+        connection = sqlite3.connect(database_file)
+        cursor = connection.cursor()
+
+        # Reset the table to prevent duplicate errors
+        cursor.execute("DROP TABLE IF EXISTS games")
+
+        # Part 1: CREATE TABLE
+        cursor.execute("""
+            CREATE TABLE games (
+                game_id INTEGER PRIMARY KEY,
+                game_name TEXT,
+                genre TEXT,
+                hours_played INTEGER
+            )
+        """)
+
+        print("PART 1 - CREATE TABLE")
+        print("Created the games table successfully.\n")
+
+        # Part 2: INSERT INTO
+        cursor.executemany("""
+            INSERT INTO games (game_id, game_name, genre, hours_played)
+            VALUES (?, ?, ?, ?)
+        """, [
+            (1, "Warframe", "Action RPG", 500),
+            (2, "Destiny 2", "FPS", 300),
+            (3, "Minecraft", "Sandbox", 80)
+        ])
+
+        connection.commit()
+
+        print("PART 2 - INSERT INTO")
+        print("Inserted 3 games successfully.")
+
+        cursor.execute("SELECT * FROM games ORDER BY game_id")
+        show_games(cursor.fetchall())
+        print()
+
+        # Part 3: SELECT with WHERE
+        print("PART 3 - SELECT WITH WHERE")
+        print("Games with more than 100 hours played:")
+
+        cursor.execute("""
+            SELECT game_id, game_name, genre, hours_played
+            FROM games
+            WHERE hours_played > 100
+            ORDER BY game_id
+        """)
+
+        show_games(cursor.fetchall())
+
+        print("\nHomework 16B completed successfully!")
+
+    except sqlite3.Error as error:
+        print("SQLite error:", error)
+        if connection is not None:
+            connection.rollback()
+
+    finally:
+        if connection is not None:
+            connection.close()
+
+
+if __name__ == "__main__":
+    main()
